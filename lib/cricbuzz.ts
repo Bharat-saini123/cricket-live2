@@ -3,7 +3,7 @@ import { CricbuzzMatch, ProcessedMatch } from "@/types/cricket";
 const BASE = "https://cricbuzz-cricket.p.rapidapi.com";
 const HEADERS = {
   "x-rapidapi-host": "cricbuzz-cricket.p.rapidapi.com",
-  "x-rapidapi-key": process.env.RAPIDAPI_KEY,
+  "x-rapidapi-key": process.env.RAPIDAPI_KEY as string,
 };
 
 async function fetchCricbuzz(path: string) {
