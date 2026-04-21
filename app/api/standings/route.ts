@@ -3,14 +3,11 @@ import { NextRequest, NextResponse } from "next/server";
 const BASE = "https://cricbuzz-cricket.p.rapidapi.com";
 const HEADERS = {
   "x-rapidapi-host": "cricbuzz-cricket.p.rapidapi.com",
-  "x-rapidapi-key": process.env.RAPIDAPI_KEY || "3232886204msh21d16f3d5292f55p18d389jsna7f45c08d05b",
+  "x-rapidapi-key": process.env.RAPIDAPI_KEY,
 };
 
-// IPL 2026 series ID — Cricbuzz assigns IDs dynamically.
-// We find it by scanning current/upcoming series for "Indian Premier League"
 async function findIPLSeriesId(): Promise<number | null> {
   try {
-    // Try both scheduled and current series lists
     for (const endpoint of ["/series/v1/scheduled", "/series/v1/upcoming"]) {
       const res = await fetch(`${BASE}${endpoint}`, { headers: HEADERS, next: { revalidate: 3600 } });
       if (!res.ok) continue;
@@ -30,7 +27,6 @@ async function findIPLSeriesId(): Promise<number | null> {
 }
 
 export async function GET(req: NextRequest) {
-  // Allow manual seriesId override via query param
   const manualId = req.nextUrl.searchParams.get("seriesId");
 
   try {
@@ -48,7 +44,6 @@ export async function GET(req: NextRequest) {
     if (!res.ok) throw new Error(`Standings API error: ${res.status}`);
     const data = await res.json();
 
-    // Cricbuzz standings shape: data.standings.clsStandings[].teams[]
     const rows: Array<{
       team: string; short: string; imageId: number;
       p: number; w: number; l: number; pts: number; nrr: number;
@@ -70,7 +65,6 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    // Sort by pts desc, then nrr desc
     rows.sort((a, b) => b.pts - a.pts || b.nrr - a.nrr);
 
     return NextResponse.json({ success: true, standings: rows, seriesId });
